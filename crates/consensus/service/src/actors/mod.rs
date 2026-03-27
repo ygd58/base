@@ -15,6 +15,8 @@ pub use engine::{
     EngineRpcRequestReceiver, GetPayloadRequest, QueuedEngineDerivationClient, ResetRequest,
     SealRequest,
 };
+#[cfg(test)]
+pub use engine::MockEngineDerivationClient;
 
 mod rpc;
 pub use rpc::{
