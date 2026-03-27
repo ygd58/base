@@ -1,4 +1,4 @@
-//! Load test runner that submits transactions at a target gas-per-second rate.
+//! Load test runner binary that submits transactions at a target gas-per-second rate.
 
 use std::path::PathBuf;
 
@@ -12,10 +12,7 @@ async fn main() -> Result<()> {
 
     let config_path = match std::env::args().nth(1) {
         Some(path) => PathBuf::from(path),
-        None => match option_env!("CARGO_MANIFEST_DIR") {
-            Some(dir) => PathBuf::from(dir).join("examples/devnet.yaml"),
-            None => bail!("usage: load_test <config.yaml>"),
-        },
+        None => bail!("usage: base-load-test <config.yaml>"),
     };
 
     if !config_path.exists() {
