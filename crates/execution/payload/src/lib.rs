@@ -11,7 +11,7 @@
 extern crate alloc;
 
 pub mod builder;
-pub use builder::OpPayloadBuilder;
+pub use builder::{Eip8130PayloadTransactions, OpPayloadBuilder};
 pub mod error;
 pub mod payload;
 use base_alloy_rpc_types_engine::OpExecutionData;
