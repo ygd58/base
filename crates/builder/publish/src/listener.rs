@@ -57,9 +57,11 @@ impl Listener {
                     let cancel = cancel.clone();
                     let receiver_clone = receiver.resubscribe();
 
-                    match accept_async(connection).await {
-                        Ok(stream) => {
-                            tokio::spawn(async move {
+                    // Spawn the handshake so a slow or malicious client cannot
+                    // block the accept loop and starve other subscribers.
+                    tokio::spawn(async move {
+                        match accept_async(connection).await {
+                            Ok(stream) => {
                                 PublishingMetrics::ws_connections_active().increment(1.0);
                                 let connected_at = std::time::Instant::now();
                                 debug!(peer_addr = %peer_addr, "WebSocket connection established");
@@ -70,13 +72,13 @@ impl Listener {
                                 PublishingMetrics::ws_connection_duration()
                                     .record(connected_at.elapsed().as_secs_f64());
                                 debug!(peer_addr = %peer_addr, "WebSocket connection closed");
-                            });
+                            }
+                            Err(e) => {
+                                PublishingMetrics::ws_handshake_error_count().increment(1);
+                                warn!(peer_addr = %peer_addr, error = %e, "Failed to accept WebSocket connection");
+                            }
                         }
-                        Err(e) => {
-                            PublishingMetrics::ws_handshake_error_count().increment(1);
-                            warn!(peer_addr = %peer_addr, error = %e, "Failed to accept WebSocket connection");
-                        }
-                    }
+                    });
                 }
             }
         }
