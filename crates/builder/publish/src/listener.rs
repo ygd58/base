@@ -1,6 +1,5 @@
-use std::time::Duration;
-
 use core::fmt::{Debug, Formatter};
+use std::time::Duration;
 
 use tokio::{net::TcpListener, sync::broadcast::Receiver};
 use tokio_tungstenite::{accept_async, tungstenite::Utf8Bytes};
