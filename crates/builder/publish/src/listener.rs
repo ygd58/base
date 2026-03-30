@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use core::fmt::{Debug, Formatter};
 
 use tokio::{net::TcpListener, sync::broadcast::Receiver};
@@ -6,6 +8,10 @@ use tokio_util::sync::CancellationToken;
 use tracing::{debug, info, warn};
 
 use crate::{BroadcastLoop, PublishingMetrics};
+
+/// Maximum time allowed for a WebSocket handshake before the connection is
+/// dropped. Prevents slow or malicious clients from leaking tasks.
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// WebSocket connection listener.
 ///
@@ -60,8 +66,10 @@ impl Listener {
                     // Spawn the handshake so a slow or malicious client cannot
                     // block the accept loop and starve other subscribers.
                     tokio::spawn(async move {
-                        match accept_async(connection).await {
-                            Ok(stream) => {
+                        match tokio::time::timeout(HANDSHAKE_TIMEOUT, accept_async(connection))
+                            .await
+                        {
+                            Ok(Ok(stream)) => {
                                 PublishingMetrics::ws_connections_active().increment(1.0);
                                 let connected_at = std::time::Instant::now();
                                 debug!(peer_addr = %peer_addr, "WebSocket connection established");
@@ -73,9 +81,13 @@ impl Listener {
                                     .record(connected_at.elapsed().as_secs_f64());
                                 debug!(peer_addr = %peer_addr, "WebSocket connection closed");
                             }
-                            Err(e) => {
+                            Ok(Err(e)) => {
                                 PublishingMetrics::ws_handshake_error_count().increment(1);
-                                warn!(peer_addr = %peer_addr, error = %e, "Failed to accept WebSocket connection");
+                                warn!(peer_addr = %peer_addr, error = %e, "WebSocket handshake failed");
+                            }
+                            Err(_) => {
+                                PublishingMetrics::ws_handshake_error_count().increment(1);
+                                warn!(peer_addr = %peer_addr, "WebSocket handshake timed out");
                             }
                         }
                     });
