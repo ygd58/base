@@ -41,10 +41,12 @@ fn sanitize_system_contracts_for_fork(
         SystemContract::HistoryStorage => {
             chain_spec.is_isthmus_active_at_timestamp(activation_time)
         }
-        // Base does not support L1-style deposit, consolidation, or withdrawal request contracts.
+        // Base does not support L1-style deposit, consolidation, or withdrawal request contracts,
+        // and unknown future contracts are excluded until explicitly opted in.
         SystemContract::ConsolidationRequestPredeploy
         | SystemContract::DepositContract
-        | SystemContract::WithdrawalRequestPredeploy => false,
+        | SystemContract::WithdrawalRequestPredeploy
+        | SystemContract::Other(_) => false,
     });
 }
 
