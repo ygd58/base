@@ -215,11 +215,18 @@ reth-ipc.workspace = true
 reth-testing-utils.workspace = true
 reth-node-builder = { workspace = true, features = ["test-utils"] }
 
+# trie
+base-execution-trie.workspace = true
+reth-trie-common.workspace = true
+
 # metrics
 metrics-exporter-prometheus.workspace = true
 
 # alloy
 alloy-provider = { workspace = true, default-features = true, features = ["txpool-api"] }
+
+# bench
+criterion = { workspace = true, features = ["html_reports"] }
 
 # misc
 ctor.workspace = true
@@ -229,3 +236,7 @@ nanoid.workspace = true
 tempfile.workspace = true
 hyper-util.workspace = true
 http-body-util.workspace = true
+
+[[bench]]
+name = "state_root"
+harness = false
