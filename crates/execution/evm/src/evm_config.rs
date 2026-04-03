@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use alloy_consensus::{BlockHeader, Header};
 use alloy_evm::{EvmFactory, FromRecoveredTx, FromTxWithEncoded};
+use alloy_primitives::U256;
 use base_alloy_chains::BaseUpgrades;
 use base_alloy_consensus::EIP1559ParamError;
 use base_execution_chainspec::OpChainSpec;
@@ -14,10 +15,9 @@ use reth_chainspec::EthChainSpec;
 use reth_evm::{ConfigureEngineEvm, ExecutableTxIterator};
 use reth_evm::{ConfigureEvm, EvmEnv, TransactionEnv, precompiles::PrecompilesMap};
 use reth_primitives_traits::{NodePrimitives, SealedBlock, SealedHeader, SignedTransaction};
-use revm::context::{BlockEnv, TxEnv};
-use alloy_primitives::U256;
 use revm::{
-    context::CfgEnv, context_interface::block::BlobExcessGasAndPrice,
+    context::{BlockEnv, CfgEnv, TxEnv},
+    context_interface::block::BlobExcessGasAndPrice,
     primitives::hardfork::SpecId,
 };
 #[cfg(feature = "std")]
