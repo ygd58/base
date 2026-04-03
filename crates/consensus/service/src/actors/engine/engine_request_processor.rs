@@ -892,7 +892,7 @@ mod tests {
         let _ = handle.await;
     }
 
-    /// Regression test: demonstrates that a validator node (unsafe_head_tx = None) was
+    /// Regression test: demonstrates that a validator node (`unsafe_head_tx` = None) was
     /// incorrectly using reth's reported safe/finalized heads in the bootstrap FCU instead
     /// of sending zeroed values.
     ///
@@ -1155,7 +1155,7 @@ mod tests {
     /// After the fix, validators at genesis call `seed_state()` only; no FCU is sent and
     /// `el_sync_finished` stays false.
     ///
-    /// This test FAILS on unfixed main (el_sync_finished = true) and PASSES after the fix.
+    /// This test FAILS on unfixed main (`el_sync_finished` = true) and PASSES after the fix.
     #[tokio::test]
     async fn bootstrap_at_genesis_validator_seeds_without_probing_el_sync() {
         let (genesis_block, genesis_hash) = make_genesis_block();
@@ -1192,10 +1192,7 @@ mod tests {
                 // Bootstrap at_genesis check (l2_block_info_by_label path).
                 .with_block_info_by_tag(BlockNumberOrTag::Latest, genesis_l2_info)
                 // L2ForkchoiceState::current: Finalized and Latest L2 blocks (get_l2_block path).
-                .with_l2_block(
-                    BlockId::Number(BlockNumberOrTag::Finalized),
-                    genesis_block.clone(),
-                )
+                .with_l2_block(BlockId::Number(BlockNumberOrTag::Finalized), genesis_block.clone())
                 .with_l2_block(BlockId::Number(BlockNumberOrTag::Latest), genesis_block.clone())
                 // find_starting_forkchoice unsafe-head loop: L1 origin of genesis is B256::ZERO.
                 .with_l1_block(BlockId::from(B256::ZERO), RpcBlock::default())
